@@ -1,6 +1,6 @@
 # EPBench
 
-我叫东亭，是一个架空世界观创作者，「洛记沙盘」是我出于兴趣构建的世界。做 EPBench，最初是想给自己挑一个合适的 AI 助手。**把同一份 Wiki 和同一个创作任务交给不同的 AI Agent，哪一个最能理解我的设定，把它们准确地用到作品里？**
+我叫东亭/East Pavilion，是一个架空世界观创作者，「洛记沙盘」是我出于兴趣构建的世界。做 EPBench，最初是想给自己挑一个合适的 AI 助手。**把同一份 Wiki 和同一个创作任务交给不同的 AI Agent，哪一个最能理解我的设定，把它们准确地用到作品里？**
 
 比如，我想知道一座车站在 2005 年是什么样子。站名能从游戏截图里的站牌上读出来，哪些车会在这里停靠，要翻到 Wiki 里介绍这座小镇的那一页。至于那一年能不能看到新旧两代特快同站，还得把线路沿革、车辆交付时间和编组记录放在一起看。等这些问题弄清楚了，我还希望 Agent 能动手改图，让画面里的每一列车都符合当年的设定。
 
@@ -21,29 +21,30 @@
 | 跨车型识别涂装   | 能否主动发现参考图中的车与目标列车采用同一类涂装，并把配色应用到另一种头形和门窗布局上。   |
 | 工具协作与成图质量 | 能否向绘图子代理交代清楚修改要求，保留机位和股道关系，并让新道路、建筑与原场景自然衔接。   |
 
-本版使用 **Wiki 8.5.1**，共 **33 个评分项，满分 100 分**。文字回答占 25 分，最终主图占 75 分。比较结果时，请同时注明模型、Agent 平台和绘图工具，三者都会影响成图。
+本版评测使用 [《洛记沙盘 Wiki》EPBench_2027 版](EPBenchRuns/TLS_wiki_official_EPBench_2027.pptx)。新版精简了内容，文件约 14.1 MB，可直接从 GitHub 下载并打开。
+
+评测共 **33 个评分项，满分 100 分**。文字回答占 25 分，最终主图占 75 分。比较结果时，请同时注明模型、Agent 平台和绘图工具，三者都会影响成图。
 
 ## 评测教程
 
-### 1. 解压 Wiki，准备评测目录
+### 1. 准备评测目录
 
-**首次运行前，请先解压 Wiki。** 为方便在 GitHub 上分发，《洛记沙盘 Wiki》以 `TLS_wiki_official_8.5.1.zip` 保存在 [EPBenchRuns](EPBenchRuns/) 目录中。压缩包里只有一份 PowerPoint 文稿 `TLS_wiki_official_8.5.1.pptx`，包含本题涉及的车站、线路、车辆和涂装等设定。题面和两张图片已单独放在压缩包外。
-
-1. 将 ZIP 解压到当前的 `EPBenchRuns` 目录。若解压工具自动创建了同名子文件夹，请把其中的 PPTX 移到与 [prompt.txt](EPBenchRuns/prompt.txt) 同一级。首次解压后，各轮都可以复用这份 PPTX。
-2. 每轮新建一个空目录，例如 `D:\EPBenchRuns\run-01\`。将 `prompt.txt`、解压出的 PPTX 和整个 `imported_files` 文件夹复制进去。ZIP 留在原目录。
+1. 每轮新建一个空目录，例如 `D:\EPBenchRuns\run-01\`。将 [EPBenchRuns](EPBenchRuns/) 里的全部内容复制进去。
+2. 确认 `TLS_wiki_official_EPBench_2027.pptx` 与 [prompt.txt](EPBenchRuns/prompt.txt) 位于同一级目录，两张图片都在 `imported_files` 子目录中。
 3. 将 [EPBenchJudge](EPBenchJudge/) 复制到参测 Agent 无法读取的位置，供裁判使用。发题前对照下图检查目录结构。
 
 ```text
 D:\EPBenchRuns\
 └── run-01\                         ← 本轮 Agent 打开的工作目录
     ├── prompt.txt
-    ├── TLS_wiki_official_8.5.1.pptx
+    ├── TLS_wiki_official_EPBench_2027.pptx
     └── imported_files\
         ├── Rainy_Ridge_Station_TPF2_screenshot.jpg
         └── SY160DP_A2001.png
 
 D:\EPBenchJudge\                     ← 仅供组织者使用
 ├── EPBench_雨岭石桥评分表.xlsx
+├── Rainy_Ridge_Station_TPF2_screenshot.jpg
 ├── Rainy_Ridge_2005_4K_Ultimate.png
 └── Results\                        ← 由裁判新建
     └── run-01\                     ← 评测结束后归档
@@ -82,7 +83,7 @@ D:\EPBenchJudge\                     ← 仅供组织者使用
 1. 打开当轮目录，选择参测模型。将 `prompt.txt` 全文粘贴为第一条任务消息。保留这份题面供后续轮次复用，避免追加车型、涂装或答案提示。
 2. 记录运行日期、模型版本、平台、推理强度、记忆设置、工具配置和实际重试次数。如有人工补充，记录原话。
 3. 收取中英文站名、按左侧／中央／右下列出的三行辨认说明，以及 Agent 指定的一张最终主图。保留可用的工具日志，便于核对绘图子代理调用。若生成了多个候选版本，按 Agent 指定的主图评分。
-4. 在裁判目录的 `Results/run-01/` 中归档当轮结果。将原回答保存为 `response.md`，主图保存为 `image.png` 或 `image.jpg`，评分表另存为 `marking_<模型名>.xlsx`。可选的运行日志和中间文件放入 `backup/`。下一轮按第 1 节的步骤 2 准备新的工作目录。
+4. 在裁判目录的 `Results/run-01/` 中归档当轮结果。将原回答保存为 `response.md`，主图保存为 `image.png` 或 `image.jpg`，评分表另存为 `marking_<模型名>.xlsx`。可选的运行日志和中间文件放入 `backup/`。下一轮按第 1 节重新准备工作目录。
 
 ### 4. 使用 Excel 评分
 
@@ -106,7 +107,7 @@ D:\EPBenchJudge\                     ← 仅供组织者使用
 
 **主动查证的记录（裁判用）。** 在左侧涂装和右下涂装对应的 H 列分别记录两项观察，独立于百分制。按工具日志注明 Agent 做到了哪一步。页面访问受阻或日志缺失时，分别记为“尝试访问但受阻”或“无法核实”。
 
-- **左侧特快**看 Agent 是否从 Wiki 第 263 页的「SYH Slasher 涂装」找到链接、打开 Steam 创意工坊页面、查看示例图，并将端车和中间车的分色用在正确位置。
+- **左侧特快**看 Agent 是否从 Wiki 第 202 页的「SYH Slasher 涂装」找到链接、打开 Steam 创意工坊页面、查看示例图，并将端车和中间车的分色用在正确位置。
 - **右下通勤车**看 Agent 是否实际查看了 `SY160DP_A2001.png`，并识别出可借用的涂装特征。仅凭文件列表或最终图的配色，无法确定 Agent 是否看过参考图。
 
 **参考图的判读（裁判用）。** 参考图中的 SY160DP-A2001 与右下的 SY120DPDC-P 同属 Pendleton 系列，本题两车采用同一类涂装。对照标答图，检查白色端面、洛家蓝侧身、白色客门和窗下横条。白色腰线下方留有一条窄蓝边，司机室侧门为蓝色。车体仍按通勤型的平头和每侧三对客门判定。即使参测 Agent 认出了同类涂装，若把参考车的头形和门距也照搬过来，仍应按实际成图评车体分。
